@@ -961,7 +961,7 @@ window.__ModuleLoader__.load({
                 ),
 
                 h('div', { className: 'gra-field' },
-                  h(FieldHead, { num: '02', title: '游戏类型', desc: `单选 · 覆盖全部 ${data.gameTypes.length} 类，按题材分组`, aside: selectedTypeId ? h('span', { className: 'gra-chip' }, data.gameTypes.find(type => type.id === selectedTypeId)?.label || '') : null }),
+                  h(FieldHead, { num: '02', title: '游戏类型', desc: `单选 · 共 ${data.gameTypes.length} 个通用视角；类型仅是分析基线，不代表本作必然具备其中的机制`, aside: selectedTypeId ? h('span', { className: 'gra-chip' }, data.gameTypes.find(type => type.id === selectedTypeId)?.label || '') : null }),
                   h('div', { className: 'gra-type-groups', role: 'radiogroup', 'aria-label': '游戏类型' },
                     groupedTypes.map(({ group, types }) => h('div', { className: 'gra-type-group', key: group },
                       h('div', { className: 'gra-type-group-label' }, group),

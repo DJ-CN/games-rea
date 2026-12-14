@@ -5,11 +5,11 @@
 [![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-0.3.0--rc.2-4b61e9)](#安装)
 [![REA](https://img.shields.io/badge/REA-7.1.0-16a394)](https://github.com/morluto/rea)
 [![License](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.2.0-6b5ce7)](https://github.com/DJ-CN/games-rea)
+[![Version](https://img.shields.io/badge/version-0.2.1-6b5ce7)](https://github.com/DJ-CN/games-rea)
 
 ![游戏REA：把 APK/IPA 游戏包完整拆包，并按四个专属 Skill 生成四份说明文件](docs/preview.svg)
 
-**插件 ID**：`games-rea` · **中文名**：游戏REA · **English name**：Games REA · **当前版本**：v0.2.0 · [GitHub 仓库](https://github.com/DJ-CN/games-rea)
+**插件 ID**：`games-rea` · **中文名**：游戏REA · **English name**：Games REA · **当前版本**：v0.2.1 · [GitHub 仓库](https://github.com/DJ-CN/games-rea)
 
 游戏REA 是一个 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 插件：用开源反向工程工具包 [REA](https://github.com/morluto/rea) 清点并完整拆出 APK / IPA 内的常规文件，再根据你选择的游戏类型和包内静态线索，生成四份可直接阅读的 Markdown 说明文件。它不会运行游戏，也不会调用外部大模型来“猜”内容。
 
@@ -20,7 +20,7 @@
 - **上传 APK / IPA 或输入 URL**：拖放、文件选择或 `http(s)` 链接；单个游戏包上限 8 GB。
 - **完整拆包**：先执行 `rea inspect-artifact` 清点条目，再执行 `rea extract-artifact` 拆出所有常规文件，并校验 extraction coverage 与输出目录隔离。
 - **大小写冲突安全拆包**：遇到 `res/UO.xml` 与 `res/uo.xml` 这类在 macOS / Windows 大小写不敏感文件系统上会冲突的路径时，自动切换为分批 REA 提取；两份内容都保留，并生成明确的路径映射，不再在拆包半途失败。
-- **游戏类型单选**：内置 24 个类型，按「角色与叙事 / 对战与策略 / 经营与生存 / 休闲与社交」分组；界面支持方向键切换。
+- **游戏类型单选**：内置 24 个主流类型和 1 个「综合 / 通用」类型，按「角色与叙事 / 对战与策略 / 经营与生存 / 休闲与社交 / 通用」分组；界面支持方向键切换。类型只是通用分析视角，不代表某款作品必然拥有其中列出的玩法、系统或收费模式。
 - **说明文件多选**：玩法说明、适配人群、游戏福利、游戏爽点，默认全选，可按需勾选。
 - **保存路径**：输入路径或使用 DSH 文件夹选择器。每次任务在所选目录内创建新的成果文件夹，不覆盖旧结果。
 - **真实进度与进程**：进度按下载 / 准备、REA 检查、REA 拆包、分析、生成、校验推进；拆包期间显示实际写入的文件数与字节数。界面同时显示 REA 子进程 PID、命令行、退出码和实时日志，支持取消任务。
@@ -103,16 +103,17 @@ macOS（默认 APFS）和 Windows 文件系统通常不区分大小写，同一�
 
 | Skill | 输出文件 | 覆盖内容 |
 | --- | --- | --- |
-| `games-rea-gameplay` | `玩法说明.md` | 核心循环、全部模式族、成长系统、开局路径与证据边界 |
+| `games-rea-gameplay` | `玩法说明.md` | 核心循环、通用玩法框架、成长系统、新手路径与证据边界 |
 | `games-rea-audience` | `适配人群.md` | 首选 / 次选 / 延展受众、动机匹配、谨慎人群、场景与触达建议 |
-| `games-rea-benefits` | `游戏福利.md` | 13 类福利、领取节奏、新手 7 天路线、免费 / 付费与消费提醒 |
-| `games-rea-thrills` | `游戏爽点.md` | 核心爽感、16 类爽点雷达、情绪曲线、特效语言与验证清单 |
+| `games-rea-benefits` | `游戏福利.md` | 通用福利与回访核对、可选的新手路线、消费提醒（按实际商业模式取舍） |
+| `games-rea-thrills` | `游戏爽点.md` | 核心爽感、20 维通用爽点雷达、情绪曲线、反馈语言与验证清单 |
 
 文档采用 **「类型基线 + 包内证据」** 双层写法：
 
 - **类型基线**：按所选游戏类型列出该类型常见的模式族、受众、福利类别与爽点维度。
 - **包内证据**：从 REA 清单、文件名和可读文本（JSON / XML / TXT / CSV / Lua 等，限额抽样）中提取线索，并标注「已命中 / 未命中」、命中词和代表文件。
 - **不编造事实**：不生成具体奖励数量、概率、活动日期、官方名称或伤害数值；不把类型基线写成已核实事实。
+- **不绑定单一测试包**：类型档案与四个 Skill 是面向各类游戏的通用方法论，不来自某一款测试 APK。生成时分清「通用基线 / 包内线索 / 未确认 / 不适用」，不预设每款游戏都有战斗、关卡、每日任务、抽卡、排行或付费。
 - **边界**：不运行 APK / IPA，不解密或绕过受保护资源。IPA 的 `Info.plist` 由 `rea inspect-plist` 解析；APK 的二进制 AXML / 资源表深度解码取决于本机是否按 REA 文档配置了 JADX / Apktool 等可选依赖。
 
 ## 实现说明
@@ -205,6 +206,7 @@ ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" test/plugin-update.mjs
 games-rea/
 ├── index.js              # Host 入口：API / 任务 / 技能注册
 ├── client.js             # 浏览器页面与样式
+├── CHANGELOG.md          # 版本更新说明
 ├── lib/
 │   ├── engine.js         # REA 版本、首次解包、更新与 SHA-512 校验
 │   ├── tasks.js          # 任务执行、真实进度、日志、产物与报告
@@ -213,7 +215,7 @@ games-rea/
 │   ├── store.js          # 持久化任务记录
 │   ├── case-collisions.js # 大小写/Unicode 路径冲突规划
 │   ├── plugin-update.js  # 游戏REA 插件自身的更新检查与 DSH 重载
-│   ├── game-types.js     # 24 个游戏类型与编辑基线
+│   ├── game-types.js     # 24 个主流类型 + 综合 / 通用类型与编辑基线
 │   └── docs/             # 四份说明文件生成器
 ├── skills/               # 四个可加载的 SKILL.md
 ├── vendor/               # 随包的 REA 7.1.0 及上游许可
@@ -231,6 +233,14 @@ games-rea/
 
 ## 版本记录
 
+### v0.2.1 — 2026-12-15
+
+- 游戏类型与四个 Skill 通用化：24 个主流类型 + 新增「综合 / 通用」类型，共 25 个通用视角；类型仅作分析基线，不预设每款游戏有战斗、抽卡、每日任务或付费。
+- 福利检查表改为可裁剪的候选框架并补充「内容扩展 / 试玩」；爽点雷达从 16 维扩展为 20 维，加入解谜、策略、建造经营与合作维度。
+- 分析器、文档生成器、类型选择处提示与 README 同步更新；25 个类型 × 4 个生成器共 100 份文档通过生成校验。
+
+完整变更说明见 [CHANGELOG.md](CHANGELOG.md)。
+
 ### v0.2.0 — 2026-12-15
 
 - 新增游戏REA 插件自身更新：检查更新弹窗同时检查插件版本；注册表安装通过 DSH `pluginManager` 更新，本地 Git 链接在干净工作区快进到上游提交后重新加载，运行中的 REA 任务会阻止插件更新。
@@ -239,7 +249,7 @@ games-rea/
 
 ### v0.1.0 — 2026-12-15
 
-- 首个版本：REA 完整拆包、大小写冲突安全拆包、24 个游戏类型、四份 Skill 说明文档、任务历史记录与删除、REA 内核更新。
+- 首个版本：REA 完整拆包、大小写冲突安全拆包、游戏类型基线、四份 Skill 说明文档、任务历史记录与删除、REA 内核更新。
 
 ## 许可与致谢
 
