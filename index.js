@@ -11,6 +11,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { registerGamesReaApi } from './lib/api.js'
 import { EngineManager } from './lib/engine.js'
+import { PluginUpdater } from './lib/plugin-update.js'
 import { registerGameReaSkills } from './lib/skills.js'
 import { TaskStore } from './lib/store.js'
 import { TaskManager } from './lib/tasks.js'
@@ -38,6 +39,12 @@ export function apply(ctx) {
   const engine = new EngineManager({ dataRoot, logger: message => log(message) })
   const store = new TaskStore(dataRoot)
   const tasks = new TaskManager({ dataRoot, store, engine, pluginVersion, onLog: log })
+  const pluginUpdater = new PluginUpdater({
+    pluginRoot: PLUGIN_ROOT,
+    pluginVersion,
+    getPluginManager: () => ctx.get('pluginManager'),
+    logger: message => log(message),
+  })
   const lifecycle = { disposed: false }
 
   // The four documents are produced by these four published skills. Register
@@ -58,5 +65,5 @@ export function apply(ctx) {
     tasks.dispose()
   })
 
-  ctx.effect(() => registerGamesReaApi(ctx, { engine, tasks, pluginVersion, ready, log }))
+  ctx.effect(() => registerGamesReaApi(ctx, { engine, tasks, pluginUpdater, pluginVersion, ready, log }))
 }

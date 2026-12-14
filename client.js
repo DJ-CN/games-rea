@@ -1363,6 +1363,12 @@ window.__ModuleLoader__.load({
       const [installing, setInstalling] = useState(false)
       const [installError, setInstallError] = useState('')
       const [installed, setInstalled] = useState(null)
+      const [pluginPhase, setPluginPhase] = useState('checking')
+      const [pluginInfo, setPluginInfo] = useState(null)
+      const [pluginError, setPluginError] = useState('')
+      const [pluginUpdating, setPluginUpdating] = useState(false)
+      const [pluginUpdateError, setPluginUpdateError] = useState('')
+      const [pluginUpdated, setPluginUpdated] = useState(null)
       const dialogRef = useRef(null)
       useFocusTrap(dialogRef)
 
@@ -1379,7 +1385,43 @@ window.__ModuleLoader__.load({
         }
       }
 
-      useEffect(() => { void check() }, [])
+      useEffect(() => { void check(); void checkPlugin() }, [])
+
+      async function checkPlugin() {
+        setPluginPhase('checking')
+        setPluginError('')
+        try {
+          const result = await apiRequest('/updates/plugin/check', { method: 'POST' })
+          setPluginInfo(result)
+          setPluginPhase('ready')
+        } catch (err) {
+          setPluginError(err.message || '检查游戏REA 插件更新失败。')
+          setPluginPhase('error')
+        }
+      }
+
+      async function installPluginUpdate() {
+        if (pluginUpdating) return
+        setPluginUpdating(true)
+        setPluginUpdateError('')
+        setPluginUpdated(null)
+        try {
+          const result = await apiRequest('/updates/plugin/install', { method: 'POST' })
+          setPluginUpdated(result)
+          if (result.updated) {
+            setPluginInfo(prev => prev ? {
+              ...prev, hasUpdate: false, canInstall: false,
+              currentVersion: result.currentVersion || prev.currentVersion,
+              message: `已是最新版本（v${result.currentVersion || prev.currentVersion}）。`,
+            } : prev)
+          }
+          window.setTimeout(() => { void onUpdated() }, result.needsReload ? 1600 : 300)
+        } catch (err) {
+          setPluginUpdateError(err.message || '更新游戏REA 插件失败。')
+        } finally {
+          setPluginUpdating(false)
+        }
+      }
 
       async function installUpdate() {
         if (installing) return
@@ -1400,13 +1442,16 @@ window.__ModuleLoader__.load({
       const current = info?.currentVersion || data.engine.version || '—'
       const latest = info?.latestVersion || data.engine.latestVersion || null
       const hasUpdate = Boolean(info?.hasUpdate)
+      const pluginHasUpdate = Boolean(pluginInfo?.hasUpdate)
+      const pluginCanInstall = Boolean(pluginInfo?.canInstall)
+      const pluginBusy = pluginUpdating || running
 
       return h('div', { className: 'gra-overlay is-center', onMouseDown: event => { if (event.target === event.currentTarget) onClose() } },
         h('section', { ref: dialogRef, className: 'gra-modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': '更新与版本' },
           h('div', { className: 'gra-modal-head' },
             h('div', null,
               h('h2', { className: 'gra-modal-title' }, '更新与版本'),
-              h('p', { className: 'gra-modal-desc' }, 'REA 内核从 npm 的 rea-agents 获取并做 SHA-512 校验；插件版本通过 DSH 插件管理器升级。无论哪一种更新，都不会删除本机任务记录。'),
+              h('p', { className: 'gra-modal-desc' }, 'REA 内核从 npm 的 rea-agents 获取并做 SHA-512 校验；游戏REA 插件通过 DSH 插件管理器检查并安装上游更新。无论哪一种更新，都不会删除本机任务记录。'),
             ),
             h('button', { type: 'button', autoFocus: true, className: 'gra-btn gra-btn-ghost gra-icon-btn', onClick: onClose, 'aria-label': '关闭更新与版本' }, h(Icon, { name: 'x', size: 18 })),
           ),
@@ -1446,12 +1491,54 @@ window.__ModuleLoader__.load({
             h('div', { className: 'gra-update-card' },
               h('div', { className: 'gra-update-card-head' },
                 h('div', { className: 'gra-update-name' }, h(Icon, { name: 'spark', size: 16 }), '游戏REA 插件'),
-                h('span', { className: 'gra-version-pill' }, `v${data.plugin.version}`),
+                h('span', { className: 'gra-version-pill' }, `v${pluginInfo?.currentVersion || data.plugin.version}`),
               ),
-              h('p', { className: 'gra-plugin-update-note' }, '插件的新版本通过 DSH 的插件管理器安装。升级或重新启用 bundle 后，Host 与 Client 会载入新版本；本机的任务记录、上传缓存与已安装的 REA 内核保存在数据目录中，不会被升级清除。'),
+              h('p', { className: 'gra-plugin-update-note' }, '检查上游新版本并通过 DSH 插件管理器安装。本地 Git 链接会在工作区干净的前提下快进到上游提交并重新加载插件；本机的任务记录、上传缓存与已安装的 REA 内核不会被删除。'),
+              pluginPhase === 'checking' ? h('div', { className: 'gra-update-progress', role: 'status' }, h('span', { className: 'gra-spinner', 'aria-hidden': 'true' }), '正在检查游戏REA 插件更新…') : null,
+              pluginPhase === 'error' ? h(React.Fragment, null,
+                h('div', { className: 'gra-error-box', role: 'alert' }, h('span', null, pluginError)),
+                h('div', { className: 'gra-update-actions' },
+                  h('button', { type: 'button', className: 'gra-btn gra-btn-secondary gra-btn-sm', onClick: checkPlugin, disabled: pluginUpdating }, h(Icon, { name: 'refresh', size: 14 }), '重新检查'),
+                ),
+              ) : null,
+              pluginPhase === 'ready' && pluginInfo ? h('div', { className: 'gra-update-body' },
+                pluginInfo.status === 'unavailable'
+                  ? h('div', { className: 'gra-update-muted' }, pluginInfo.message || '暂时无法检查游戏REA 插件更新。')
+                  : pluginHasUpdate
+                    ? h('div', { className: 'gra-update-line' },
+                        h('span', null, pluginInfo.kind === 'git-link' ? '发现新提交' : '发现新版本'),
+                        h('span', { className: 'gra-update-arrow' }, '·'),
+                        pluginInfo.kind === 'git-link' && pluginInfo.latestVersion === pluginInfo.currentVersion
+                          ? h('strong', null, `${pluginInfo.branch || 'main'}@${pluginInfo.latestCommit || '最新'}`)
+                          : h('strong', null, `v${pluginInfo.latestVersion}`),
+                        h('span', { className: 'gra-update-muted' }, `（当前 v${pluginInfo.currentVersion}）`),
+                      )
+                    : h('div', { className: 'gra-update-ok' }, h(Icon, { name: 'check', size: 15 }), pluginInfo.message || `已是最新版本（v${pluginInfo.currentVersion}）`),
+                pluginHasUpdate && !pluginCanInstall ? h('div', { className: 'gra-update-muted' }, pluginInfo.message) : null,
+                pluginHasUpdate && pluginCanInstall && pluginInfo.kind === 'git-link'
+                  ? h('div', { className: 'gra-update-muted' }, '将快进到上游提交；更新后会重新加载插件。')
+                  : null,
+                pluginUpdated?.updated ? h('div', { className: 'gra-update-ok' },
+                  h(Icon, { name: 'check', size: 15 }),
+                  `已更新到 v${pluginUpdated.currentVersion}。` + (pluginUpdated.restartRequired ? ' 需要重启 DSH 后生效。' : pluginUpdated.needsReload ? ' 正在重新加载插件…' : ''),
+                ) : null,
+                pluginUpdating ? h('div', { className: 'gra-update-progress', role: 'status' }, h('span', { className: 'gra-spinner', 'aria-hidden': 'true' }), '正在更新游戏REA 插件，请稍候…') : null,
+                pluginUpdateError ? h('div', { className: 'gra-error-box', role: 'alert' }, h('span', null, pluginUpdateError)) : null,
+                h('div', { className: 'gra-update-actions' },
+                  pluginHasUpdate && pluginCanInstall ? h('button', {
+                    type: 'button', className: 'gra-btn gra-btn-primary', onClick: installPluginUpdate,
+                    disabled: pluginBusy, 'aria-busy': pluginUpdating ? 'true' : 'false',
+                  },
+                    pluginUpdating ? h('span', { className: 'gra-spinner', 'aria-hidden': 'true' }) : h(Icon, { name: 'download', size: 16 }),
+                    pluginUpdating ? '正在更新…' : pluginInfo.kind === 'git-link' && pluginInfo.latestVersion === pluginInfo.currentVersion ? '更新到最新提交' : `更新到 v${pluginInfo.latestVersion}`,
+                  ) : null,
+                  h('button', { type: 'button', className: 'gra-btn gra-btn-secondary gra-btn-sm', onClick: checkPlugin, disabled: pluginUpdating }, h(Icon, { name: 'refresh', size: 14 }), '重新检查'),
+                ),
+                running && pluginHasUpdate && pluginCanInstall ? h('div', { className: 'gra-update-muted' }, '请先等当前 REA 任务结束或取消，再更新插件。') : null,
+              ) : null,
               h('div', { className: 'gra-update-actions' },
                 h('button', { type: 'button', className: 'gra-btn gra-btn-secondary gra-btn-sm', onClick: onOpenPlugins }, h(Icon, { name: 'external', size: 14 }), '打开插件管理'),
-                h('span', { className: 'gra-update-muted' }, '在插件管理中更新或重新安装新版游戏REA。'),
+                h('span', { className: 'gra-update-muted' }, '也可以前往 DSH 插件管理器查看或手动更新。'),
               ),
             ),
             h('p', { className: 'gra-sample-line' }, 'REA 是 morluto/rea 的开源项目（MIT）。游戏REA 只调用它的 inspect-artifact / extract-artifact / inspect-plist 等静态分析命令，不上传游戏包，也不会运行 APK/IPA。'),

@@ -5,10 +5,11 @@
 [![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-0.3.0--rc.2-4b61e9)](#安装)
 [![REA](https://img.shields.io/badge/REA-7.1.0-16a394)](https://github.com/morluto/rea)
 [![License](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
+[![Version](https://img.shields.io/badge/version-0.2.0-6b5ce7)](https://github.com/DJ-CN/games-rea)
 
 ![游戏REA：把 APK/IPA 游戏包完整拆包，并按四个专属 Skill 生成四份说明文件](docs/preview.svg)
 
-**插件 ID**：`games-rea` · **中文名**：游戏REA · **English name**：Games REA
+**插件 ID**：`games-rea` · **中文名**：游戏REA · **English name**：Games REA · **当前版本**：v0.2.0 · [GitHub 仓库](https://github.com/DJ-CN/games-rea)
 
 游戏REA 是一个 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 插件：用开源反向工程工具包 [REA](https://github.com/morluto/rea) 清点并完整拆出 APK / IPA 内的常规文件，再根据你选择的游戏类型和包内静态线索，生成四份可直接阅读的 Markdown 说明文件。它不会运行游戏，也不会调用外部大模型来“猜”内容。
 
@@ -26,6 +27,7 @@
 - **成果操作**：完成后可以前往成果文件夹、打开拆包目录、打开各份说明、成果索引、REA 报告与完整日志。
 - **任务记录**：右上角「任务记录」保留所有历史任务（含失败和取消），可回看进度、日志与成果，也可删除单条记录；删除只移除任务记录和日志，不删除成果文件夹与上传的游戏包。运行中的任务需先取消并等待停止。
 - **REA 更新**：检查 npm 上的 `rea-agents@latest`，下载后按完整性摘要做 SHA-512 校验，再安装并启用；旧版本目录保留。
+- **游戏REA 插件更新**：「更新与版本」弹窗同时检查插件自身。注册表安装交给 DSH `pluginManager` 更新；本地 Git 链接在确认工作区干净后快进到上游提交并重新加载。运行中的 REA 任务会阻止插件更新。
 
 ## 安装
 
@@ -34,7 +36,7 @@
 1. 将本仓库克隆或下载到本地目录，例如：
 
    ```bash
-   git clone <this-repository-url> games-rea
+   git clone https://github.com/DJ-CN/games-rea.git games-rea
    ```
 
 2. 在 DeepSeek Harness 中打开 **插件（Plugins）→ 添加插件（Add plugin）**。
@@ -141,7 +143,7 @@ flowchart LR
 | 任务、日志、REA 版本 | 保存在本机数据目录；禁用或卸载插件不会自动删除 |
 | 删除历史记录 | 只删除任务 JSON 与日志；`unpacked/`、生成的文档和上传缓存不删除，交给你通过系统文件管理器自行清理 |
 | 遥测 | 本插件不收集、不上报遥测 |
-| 外部请求 | ① 下载你输入的 URL；② 点击「更新版本」时访问 npm registry 的 `rea-agents` |
+| 外部请求 | ① 下载你输入的 URL；② 打开「更新与版本」时访问 npm registry 的 `rea-agents`；③ 检查游戏REA 插件更新时查询 DSH 插件管理器的 registry，或对本地 Git 链接执行 `git fetch` |
 | API 认证 | `/plugins/games-rea/api/*` 需要 DSH owner 认证；仅 `/plugins/games-rea/api/health` 匿名返回插件版本与 REA 就绪状态 |
 | 凭据 | 插件不需要也不保存 API key、token 或账号信息 |
 
@@ -165,15 +167,15 @@ flowchart LR
 - SHA-256：`a5df17c007fd6a85072a368c9b944f57699185909cdeee690d0ba274cbebf439`
 - 与 npm registry 的 `sha512-` 完整性摘要核对一致。
 
-## 更新插件
+## 更新游戏REA 插件
 
-游戏REA 是标准 DSH bundle，没有独立于 DSH 的插件更新服务。升级方式：
+打开右上角「更新与版本」时也会检查游戏REA 插件自身：
 
-1. 获取新版 `games-rea` 目录；
-2. 在 DSH 插件管理器中重新安装或重新启用该 bundle；
-3. 如 Host / Client 未热更新，重启 DSH。
+1. **DSH 插件管理器安装的注册表版本**：调用 `pluginManager.listVersions('games-rea')`，选择兼容的新版本；点击更新后由 `pluginManager.updateBundle()` 负责替换、校验与回滚。
+2. **本地 Git 链接（`link:`）安装**：执行 `git fetch` 比较当前分支和上游；仅当工作区没有未提交修改、本地没有领先提交时，使用 `git merge --ff-only @{u}` 快进，再让 DSH 重新加载插件。
+3. 非 Git 的本地目录链接、固定提交的 Git 安装等其它方式会提示改用「打开插件管理」。
 
-任务记录、上传缓存和已安装的 REA 内核在独立数据目录中，不会因升级插件被删除。插件页面「更新与版本」中的 **打开插件管理** 可以直接跳到 DSH 插件管理器。
+更新插件前要求当前没有正在运行的 REA 任务（重新加载会结束任务）。更新不会删除任务记录、上传缓存或已安装的 REA 内核。插件页面上的 **打开插件管理** 仍可直接跳到 DSH 插件管理器。
 
 ## 开发与测试
 
@@ -185,12 +187,14 @@ ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" test/smoke.mjs /path/to/your/Game.
 ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" test/api-smoke.mjs /path/to/your/Game.ipa
 ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" test/collision-smoke.mjs
 ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" test/history-delete.mjs
+ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" test/plugin-update.mjs
 ```
 
 - `test/smoke.mjs`：真实 upload → REA `inspect-artifact` → `extract-artifact` → 分析 → 四份 Skill 文档 → README / 报告。
 - `test/api-smoke.mjs`：HTTP API 的流式 upload、任务创建与轮询、成果打开、路径穿越拒绝。
 - `test/collision-smoke.mjs`：用仓库内 1.4 KB 的合成 APK（包含 `res/UO.xml` / `res/uo.xml`、仅大小写不同的目录前缀等）验证冲突检测、分批 REA 提取、字节哈希与路径映射。
 - `test/history-delete.mjs`：不依赖真实游戏包，验证历史记录删除只清任务记录与日志，成果文件和上传包保留，运行中任务拒绝删除，重复删除返回 404。
+- `test/plugin-update.mjs`：不联网，用临时 Git 仓库和假的 DSH 插件管理器验证本地链接的快进、脏工作区阻止更新，以及注册表更新交给 `pluginManager` 的流程。
 - 测试需要一个**你有权分析的 APK 或 IPA**；仓库不附带第三方游戏包。
 - 测试默认把临时数据写到 `/tmp/games-rea-*`；可用 `GAMES_REA_DATA_DIR` 指定独立数据目录。
 - 也可以直接用 Node 24 执行（REA 7.1.0 的运行时要求见 REA 文档）；`ELECTRON_RUN_AS_NODE=1` 只针对 DSH Desktop 的 Electron Node。
@@ -208,6 +212,7 @@ games-rea/
 │   ├── api.js            # 本地受认证 API
 │   ├── store.js          # 持久化任务记录
 │   ├── case-collisions.js # 大小写/Unicode 路径冲突规划
+│   ├── plugin-update.js  # 游戏REA 插件自身的更新检查与 DSH 重载
 │   ├── game-types.js     # 24 个游戏类型与编辑基线
 │   └── docs/             # 四份说明文件生成器
 ├── skills/               # 四个可加载的 SKILL.md
@@ -223,6 +228,18 @@ games-rea/
 - 类型基线中「未命中」的方向是完整的核对清单，不代表游戏实际提供该玩法；「已命中」也只表示静态线索存在。
 - REA 的更多 Android 深度分析能力取决于你是否按 REA 文档配置了 JADX（JAR + JDK）或 Apktool。未配置时仍可完成 APK 清单、完整提取与可读文本分析。
 - 当前验证环境：macOS、DeepSeek Harness 0.3.0-rc.2、REA 7.1.0；其他平台请以 REA 的支持范围为准。
+
+## 版本记录
+
+### v0.2.0 — 2026-12-15
+
+- 新增游戏REA 插件自身更新：检查更新弹窗同时检查插件版本；注册表安装通过 DSH `pluginManager` 更新，本地 Git 链接在干净工作区快进到上游提交后重新加载，运行中的 REA 任务会阻止插件更新。
+- 补充 `package.json` 的仓库地址、问题反馈与主页元数据。
+- README 使用真实仓库地址和克隆命令，并补充版本徽章与版本记录。
+
+### v0.1.0 — 2026-12-15
+
+- 首个版本：REA 完整拆包、大小写冲突安全拆包、24 个游戏类型、四份 Skill 说明文档、任务历史记录与删除、REA 内核更新。
 
 ## 许可与致谢
 

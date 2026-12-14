@@ -1,10 +1,18 @@
 {
   "name": "games-rea",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "游戏REA (Games REA): unpack APK/IPA game packages with the open-source REA engine and generate skill-backed gameplay, audience, welfare and thrill documents.",
   "license": "MIT",
   "author": "Games REA contributors",
+  "homepage": "https://github.com/DJ-CN/games-rea#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DJ-CN/games-rea.git"
+  },
+  "bugs": {
+    "url": "https://github.com/DJ-CN/games-rea/issues"
+  },
   "keywords": [
     "deepseek-harness",
     "dsh-plugin",
