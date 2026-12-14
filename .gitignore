@@ -1,0 +1,14 @@
+# Local tooling and operating-system files
+.DS_Store
+.idea/
+.vscode/
+.ptc-repl-*
+
+# Node and test output
+node_modules/
+coverage/
+*.log
+
+# Local environment and credentials — never commit these
+.env
+.env.*

@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img" aria-label="A game package is unpacked by REA into files, then four illustrated guides are produced.">
+  <defs>
+    <linearGradient id="graBg" x1="0" y1="0" x2="640" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#18233d"/>
+      <stop offset="0.54" stop-color="#1f2b49"/>
+      <stop offset="1" stop-color="#18263f"/>
+    </linearGradient>
+    <linearGradient id="graBlue" x1="80" y1="86" x2="190" y2="220" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6a8aff"/>
+      <stop offset="1" stop-color="#3b5df4"/>
+    </linearGradient>
+    <linearGradient id="graTeal" x1="246" y1="70" x2="358" y2="222" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#48e0c2"/>
+      <stop offset="1" stop-color="#1c9c94"/>
+    </linearGradient>
+    <linearGradient id="graFlow" x1="193" y1="145" x2="421" y2="145" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5d80ff"/>
+      <stop offset="0.5" stop-color="#42c7bc"/>
+      <stop offset="1" stop-color="#f2b856"/>
+    </linearGradient>
+    <filter id="graShadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#08111f" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <rect x="8" y="8" width="624" height="284" rx="26" fill="url(#graBg)"/>
+  <circle cx="572" cy="46" r="70" fill="#3e69f0" opacity="0.11"/>
+  <circle cx="78" cy="264" r="64" fill="#3ed9c3" opacity="0.09"/>
+  <g opacity="0.32" fill="#a8b6db">
+    <circle cx="36" cy="44" r="1.4"/><circle cx="52" cy="44" r="1.4"/><circle cx="68" cy="44" r="1.4"/>
+    <circle cx="36" cy="260" r="1.4"/><circle cx="52" cy="260" r="1.4"/><circle cx="68" cy="260" r="1.4"/>
+  </g>
+
+  <!-- Game package: three layered sheets, with a gamepad embossed on the front. -->
+  <g filter="url(#graShadow)">
+    <rect x="61" y="99" width="108" height="128" rx="16" transform="rotate(-8 115 163)" fill="#2e3c62" stroke="#4d608d" stroke-width="2"/>
+    <rect x="70" y="92" width="108" height="128" rx="16" transform="rotate(-3 124 156)" fill="#384970" stroke="#6076a7" stroke-width="2"/>
+    <rect x="79" y="83" width="110" height="132" rx="17" fill="url(#graBlue)" stroke="#9fb2ff" stroke-width="2"/>
+  </g>
+  <path d="M99 124c7-13 27-17 42-8 13 8 19 20 16 34-3 13-11 23-22 27-9 3-17 0-24-6-10-9-18-31-12-47Z" fill="#172442" opacity="0.43"/>
+  <path d="M117 132h34c7 0 12 5 14 12l3 13c1 6-6 9-10 4l-5-6h-39l-5 6c-4 5-11 2-10-4l3-13c2-7 7-12 15-12Z" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M120 141v11M114.5 146.5h11" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="145" cy="145" r="2.6" fill="#b9f7e6"/><circle cx="152" cy="150" r="2.6" fill="#ffd77b"/>
+  <path d="M99 103v18M90 112h18" fill="none" stroke="#cfdcff" stroke-width="2.4" stroke-linecap="round" opacity="0.55"/>
+  <path d="M144 97v14M137 104h14" fill="none" stroke="#cfdcff" stroke-width="2.4" stroke-linecap="round" opacity="0.55"/>
+
+  <!-- Flow into the REA extraction core. -->
+  <path d="M205 149h67" fill="none" stroke="url(#graFlow)" stroke-width="4" stroke-linecap="round"/>
+  <path d="m263 140 10 9-10 9" fill="none" stroke="#4bd1c0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="223" cy="128" r="3.5" fill="#6f8bff"/>
+  <circle cx="238" cy="172" r="3.5" fill="#4bd1c0"/>
+  <circle cx="250" cy="132" r="2.3" fill="#f1bd62"/>
+
+  <!-- Extraction core: nested hexagon, unpacked layers and a bright lens. -->
+  <g filter="url(#graShadow)">
+    <path d="m301 57 64 37v74l-64 37-64-37V94l64-37Z" fill="#20345a" stroke="url(#graTeal)" stroke-width="2.5"/>
+    <path d="m301 83 41 24v48l-41 24-41-24v-48l41-24Z" fill="#1a2a4b" stroke="#4fd7c5" stroke-width="1.5" opacity="0.9"/>
+  </g>
+  <path d="m301 99 26 15v32l-26 15-26-15v-32l26-15Z" fill="#3054d8" opacity="0.92"/>
+  <path d="m277 130 20-12 26 15-20 12-26-15Z" fill="#4f79ff"/>
+  <path d="m277 130 26 15v16l-26-15v-16Z" fill="#2849be"/>
+  <path d="m303 145 20-12v16l-20 12v-16Z" fill="#1f3aa0"/>
+  <circle cx="301" cy="129" r="7" fill="#9bfff0"/>
+  <path d="M291 114h7M290 119h4M312 143h7M314 138h4" fill="none" stroke="#b9fff3" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+  <path d="m306 52 3.8 10.6L320 66l-10.2 3.4L306 80l-3.8-10.6L292 66l10.2-3.4L306 52Z" fill="#ffcf6c"/>
+  <path d="m339 96 2.3 6.2 6.2 2.3-6.2 2.3-2.3 6.2-2.3-6.2-6.2-2.3 6.2-2.3L339 96Z" fill="#72f0d8" opacity="0.9"/>
+
+  <!-- Flow into four output documents. -->
+  <path d="M372 148h61" fill="none" stroke="url(#graFlow)" stroke-width="4" stroke-linecap="round"/>
+  <path d="m425 139 10 9-10 9" fill="none" stroke="#f1bd62" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="385" cy="128" r="3.5" fill="#50d8c2"/>
+  <circle cx="400" cy="171" r="3.2" fill="#f1bd62"/>
+
+  <!-- Result folder behind four guide cards. -->
+  <g filter="url(#graShadow)">
+    <path d="M438 112h48l12 13h88c8 0 14 6 14 14v99c0 8-6 14-14 14H438c-8 0-14-6-14-14V126c0-8 6-14 14-14Z" fill="#263757" stroke="#5c76a8" stroke-width="2"/>
+    <path d="M444 139h124c8 0 14 6 14 14v78c0 8-6 14-14 14H444c-8 0-14-6-14-14v-78c0-8 6-14 14-14Z" fill="#1c2b49" stroke="#445d8c" stroke-width="1.8"/>
+  </g>
+
+  <!-- Four guide cards: gameplay, audience, rewards, thrills. -->
+  <g>
+    <g transform="rotate(-5 469 167)">
+      <rect x="422" y="115" width="80" height="99" rx="10" fill="#eef3ff" stroke="#aebfff" stroke-width="2"/>
+      <rect x="431" y="125" width="23" height="15" rx="5" fill="#4c6af5"/>
+      <path d="M436 131h13M439 135h7" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M436 155h51M436 165h43M436 175h49M436 185h32" stroke="#8093bc" stroke-width="3" stroke-linecap="round"/>
+      <path d="M438 200h29" stroke="#4c6af5" stroke-width="3" stroke-linecap="round" opacity="0.4"/>
+    </g>
+    <g transform="rotate(-2 535 163)">
+      <rect x="500" y="111" width="80" height="101" rx="10" fill="#effbf8" stroke="#8bddcf" stroke-width="2"/>
+      <circle cx="520" cy="133" r="8" fill="#1b9e94"/>
+      <circle cx="537" cy="137" r="5.5" fill="#63d7c6"/>
+      <path d="M509 149c3-7 8-10 13-10 6 0 11 3 14 10" fill="none" stroke="#1b9e94" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M515 166h47M515 176h35M515 186h49M515 196h26" stroke="#76aaa6" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g transform="rotate(2 577 171)">
+      <rect x="542" y="119" width="79" height="100" rx="10" fill="#fff8e9" stroke="#eecb8e" stroke-width="2"/>
+      <rect x="550" y="130" width="32" height="25" rx="5" fill="#e4a42f"/>
+      <path d="M566 130v25M550 142h32" stroke="#fff8e9" stroke-width="3"/>
+      <path d="M557 130c3-8 13-9 14 0 1-9 11-8 14 0" fill="none" stroke="#e4a42f" stroke-width="2.5"/>
+      <path d="M555 167h48M555 177h37M555 187h47M555 197h29" stroke="#b99a61" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g transform="rotate(6 600 175)">
+      <rect x="560" y="130" width="70" height="96" rx="10" fill="#fff0f6" stroke="#eba7c1" stroke-width="2"/>
+      <path d="m595 148 5 13 13 5-13 5-5 13-5-13-13-5 13-5 5-13Z" fill="#cc5b88"/>
+      <path d="m583 180 2.6 7 7 2.6-7 2.6-2.6 7-2.6-7-7-2.6 7-2.6 2.6-7Z" fill="#e8a9c2"/>
+      <path d="M572 209h45M572 218h29" stroke="#c990ab" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- Connector dots for a light decorative rhythm. -->
+  <circle cx="430" cy="235" r="4" fill="#4b6bf3"/>
+  <circle cx="447" cy="235" r="4" fill="#31b7aa"/>
+  <circle cx="464" cy="235" r="4" fill="#e4a42f"/>
+  <circle cx="481" cy="235" r="4" fill="#cc5b88"/>
+</svg>

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Games REA",
+    "description": "Open Games REA from the left sidebar to upload an APK/IPA or enter a game-package URL. The plugin uses the open-source REA engine to inventory and fully extract every regular package entry, then produces the gameplay, audience-fit, rewards, and thrill guides you select with four dedicated skills. When archive names collide on case-insensitive filesystems, it automatically uses collision-safe batch extraction, keeps every byte, and writes an explicit path map. Choose one game type, choose any of the four documents (all selected by default), pick an output folder, and start: a measured progress bar, REA process/PID and live log are shown, followed by a button that opens the result folder. The top-right task history keeps every job and the update panel checks and installs newer REA releases. Guides combine the selected genre baseline with static package evidence; they do not run the game, verify reward values, or bypass encrypted resources, so confirm in-game details before publishing or spending.",
+    "detail": "docs/DETAIL.en.md"
+  }
+}
