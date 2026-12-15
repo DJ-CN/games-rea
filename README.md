@@ -5,11 +5,11 @@
 [![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-0.3.0--rc.2-4b61e9)](#安装)
 [![REA](https://img.shields.io/badge/REA-7.1.0-16a394)](https://github.com/morluto/rea)
 [![License](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.2.1-6b5ce7)](https://github.com/DJ-CN/games-rea)
+[![Version](https://img.shields.io/badge/version-0.2.2-6b5ce7)](https://github.com/DJ-CN/games-rea)
 
 ![游戏REA：把 APK/IPA 游戏包完整拆包，并按四个专属 Skill 生成四份说明文件](docs/preview.svg)
 
-**插件 ID**：`games-rea` · **中文名**：游戏REA · **English name**：Games REA · **当前版本**：v0.2.1 · [GitHub 仓库](https://github.com/DJ-CN/games-rea)
+**插件 ID**：`games-rea` · **中文名**：游戏REA · **English name**：Games REA · **当前版本**：v0.2.2 · [GitHub 仓库](https://github.com/DJ-CN/games-rea)
 
 游戏REA 是一个 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 插件：用开源反向工程工具包 [REA](https://github.com/morluto/rea) 清点并完整拆出 APK / IPA 内的常规文件，再根据你选择的游戏类型和包内静态线索，生成四份可直接阅读的 Markdown 说明文件。它不会运行游戏，也不会调用外部大模型来“猜”内容。
 
@@ -20,7 +20,7 @@
 - **上传 APK / IPA 或输入 URL**：拖放、文件选择或 `http(s)` 链接；单个游戏包上限 8 GB。
 - **完整拆包**：先执行 `rea inspect-artifact` 清点条目，再执行 `rea extract-artifact` 拆出所有常规文件，并校验 extraction coverage 与输出目录隔离。
 - **大小写冲突安全拆包**：遇到 `res/UO.xml` 与 `res/uo.xml` 这类在 macOS / Windows 大小写不敏感文件系统上会冲突的路径时，自动切换为分批 REA 提取；两份内容都保留，并生成明确的路径映射，不再在拆包半途失败。
-- **游戏类型单选**：内置 24 个主流类型和 1 个「综合 / 通用」类型，按「角色与叙事 / 对战与策略 / 经营与生存 / 休闲与社交 / 通用」分组；界面支持方向键切换。类型只是通用分析视角，不代表某款作品必然拥有其中列出的玩法、系统或收费模式。
+- **游戏类型多选**：内置 24 个主流类型和 1 个「综合 / 通用」类型，按「角色与叙事 / 对战与策略 / 经营与生存 / 休闲与社交 / 通用」分组，可同时选择多个类型；首个选中的类型为主基线，其余作为补充。类型只是通用分析视角，不代表某款作品必然拥有其中列出的玩法、系统或收费模式。
 - **说明文件多选**：玩法说明、适配人群、游戏福利、游戏爽点，默认全选，可按需勾选。
 - **保存路径**：输入路径或使用 DSH 文件夹选择器。每次任务在所选目录内创建新的成果文件夹，不覆盖旧结果。
 - **真实进度与进程**：进度按下载 / 准备、REA 检查、REA 拆包、分析、生成、校验推进；拆包期间显示实际写入的文件数与字节数。界面同时显示 REA 子进程 PID、命令行、退出码和实时日志，支持取消任务。
@@ -53,7 +53,7 @@ $DSH_HOME/plugin-data/games-rea/engine/versions/7.1.0/
 
 1. 点击左侧菜单的 **游戏REA**。
 2. **01 游戏包**：上传 `.apk` / `.ipa`，或切换到「输入 URL」粘贴下载地址。
-3. **02 游戏类型**：选择一个类型（单选）。
+3. **02 游戏类型**：选择一个或多个类型（多选）；首个勾选的类型作为主基线，其余类型作为补充。
 4. **03 额外说明文件**：默认全选；按需取消不想生成的文档。
 5. **04 保存路径**：输入目录，或点击「选择文件夹…」；默认是 `~/Documents/Games REA`。
 6. 点击 **立即开始**。进度、阶段、REA 进程和日志会在页面下方实时显示。
@@ -189,6 +189,7 @@ ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" test/api-smoke.mjs /path/to/your/G
 ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" test/collision-smoke.mjs
 ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" test/history-delete.mjs
 ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" test/plugin-update.mjs
+ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" test/multi-type-smoke.mjs
 ```
 
 - `test/smoke.mjs`：真实 upload → REA `inspect-artifact` → `extract-artifact` → 分析 → 四份 Skill 文档 → README / 报告。
@@ -196,6 +197,7 @@ ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" test/plugin-update.mjs
 - `test/collision-smoke.mjs`：用仓库内 1.4 KB 的合成 APK（包含 `res/UO.xml` / `res/uo.xml`、仅大小写不同的目录前缀等）验证冲突检测、分批 REA 提取、字节哈希与路径映射。
 - `test/history-delete.mjs`：不依赖真实游戏包，验证历史记录删除只清任务记录与日志，成果文件和上传包保留，运行中任务拒绝删除，重复删除返回 404。
 - `test/plugin-update.mjs`：不联网，用临时 Git 仓库和假的 DSH 插件管理器验证本地链接的快进、脏工作区阻止更新，以及注册表更新交给 `pluginManager` 的流程。
+- `test/multi-type-smoke.mjs`：用合成 APK 验证多选游戏类型（`gameTypeIds`）的请求校验、去重、任务字段、报告字段，以及四份文档的多类型合并说明。
 - 测试需要一个**你有权分析的 APK 或 IPA**；仓库不附带第三方游戏包。
 - 测试默认把临时数据写到 `/tmp/games-rea-*`；可用 `GAMES_REA_DATA_DIR` 指定独立数据目录。
 - 也可以直接用 Node 24 执行（REA 7.1.0 的运行时要求见 REA 文档）；`ELECTRON_RUN_AS_NODE=1` 只针对 DSH Desktop 的 Electron Node。
@@ -232,6 +234,12 @@ games-rea/
 - 当前验证环境：macOS、DeepSeek Harness 0.3.0-rc.2、REA 7.1.0；其他平台请以 REA 的支持范围为准。
 
 ## 版本记录
+
+### v0.2.2 — 2026-12-15
+
+- 游戏类型由单选改为**多选**：可同时选择多个类型，保留选择顺序；首个类型作为主基线，其余所选类型作为补充。
+- 任务接口新增 `gameTypeIds` 数组并继续兼容旧的 `gameTypeId`；任务摘要、进度页、历史记录与 `REA报告.json` 都记录全部所选类型。
+- 文档生成器合并多个类型的模式、系统、爽点与受众候选并去重；仍然全部标注为类型基线，不代表本作实测事实。
 
 ### v0.2.1 — 2026-12-15
 

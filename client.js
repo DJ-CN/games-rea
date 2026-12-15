@@ -478,7 +478,7 @@ window.__ModuleLoader__.load({
       const [boot, setBoot] = useState('loading')
       const [bootError, setBootError] = useState('')
       const [data, setData] = useState(null)
-      const [selectedTypeId, setSelectedTypeId] = useState('')
+      const [selectedTypeIds, setSelectedTypeIds] = useState([])
       const [selectedDocs, setSelectedDocs] = useState([])
       const [saveDir, setSaveDir] = useState('')
       const [sourceMode, setSourceMode] = useState('file')
@@ -588,8 +588,9 @@ window.__ModuleLoader__.load({
         if (!data) return []
         return data.gameTypeGroups.map(group => ({ group, types: data.gameTypes.filter(type => type.group === group) })).filter(item => item.types.length)
       }, [data])
-      const orderedTypeIds = groupedTypes.flatMap(item => item.types.map(type => type.id))
-      const focusableTypeId = selectedTypeId || orderedTypeIds[0] || ''
+      const selectedTypeLabels = selectedTypeIds
+        .map(typeId => data?.gameTypes.find(type => type.id === typeId)?.label)
+        .filter(Boolean)
       const liveTaskSummary = (data?.tasks || []).find(task => task.status === 'queued' || task.status === 'running') ?? null
       const viewingLiveTask = Boolean(currentTask && (currentTask.status === 'queued' || currentTask.status === 'running'))
       const anyLive = Boolean(liveTaskSummary || viewingLiveTask)
@@ -604,11 +605,11 @@ window.__ModuleLoader__.load({
       const engineReady = Boolean(data?.engine?.ready)
       const missing = []
       if (!sourceReady) missing.push(sourceMode === 'file' ? '游戏包' : '有效的 http(s) 游戏包 URL')
-      if (!selectedTypeId) missing.push('游戏类型')
+      if (!selectedTypeIds.length) missing.push('至少一个游戏类型')
       if (!selectedDocs.length) missing.push('至少一份说明文件')
       if (!saveDir.trim()) missing.push('保存路径')
       if (data && !engineReady) missing.push('REA 内核就绪')
-      const canStart = Boolean(data) && sourceReady && Boolean(selectedTypeId) && selectedDocs.length > 0 && Boolean(saveDir.trim()) && engineReady && !anyLive && !starting
+      const canStart = Boolean(data) && sourceReady && selectedTypeIds.length > 0 && selectedDocs.length > 0 && Boolean(saveDir.trim()) && engineReady && !anyLive && !starting
 
       // If the operator opens an older record while a live task is still running,
       // keep the history source fresh until that task reaches a terminal state.
@@ -741,22 +742,23 @@ window.__ModuleLoader__.load({
         setSelectedDocs(current => (current.includes(key) ? current.filter(item => item !== key) : [...current, key]))
       }
 
-      function selectType(id) { setSelectedTypeId(id) }
+      function toggleType(id) {
+        setSelectedTypeIds(current => (current.includes(id) ? current.filter(item => item !== id) : [...current, id]))
+      }
 
       function handleTypeKeyDown(event) {
         if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return
-        const group = event.currentTarget.closest('[role="radiogroup"]')
+        const group = event.currentTarget.closest('[data-type-group]')
         if (!group) return
-        const radios = [...group.querySelectorAll('[role="radio"]')]
-        const current = radios.indexOf(event.currentTarget)
+        const items = [...group.querySelectorAll('[role="checkbox"]')]
+        const current = items.indexOf(event.currentTarget)
         let next = 0
-        if (event.key === 'End') next = radios.length - 1
-        else if (event.key !== 'Home') next = (current + ((event.key === 'ArrowLeft' || event.key === 'ArrowUp') ? -1 : 1) + radios.length) % radios.length
-        const target = radios[next]
+        if (event.key === 'End') next = items.length - 1
+        else if (event.key !== 'Home') next = (current + ((event.key === 'ArrowLeft' || event.key === 'ArrowUp') ? -1 : 1) + items.length) % items.length
+        const target = items[next]
         if (!target) return
         event.preventDefault()
         target.focus()
-        target.click()
       }
 
       function handleSourceTabKey(event) {
@@ -772,7 +774,7 @@ window.__ModuleLoader__.load({
         if (starting) return
         if (anyLive) { setFormError('已有任务正在运行，请等待它完成或先在任务进度区取消。'); return }
         if (!sourceReady) { setFormError(sourceMode === 'file' ? '请先上传一个 APK 或 IPA 游戏包。' : '请输入有效的 http(s) 游戏包 URL（例如 https://example.com/game.apk）。'); return }
-        if (!selectedTypeId) { setFormError('请选择一个游戏类型。'); return }
+        if (!selectedTypeIds.length) { setFormError('请至少选择一个游戏类型。'); return }
         if (!selectedDocs.length) { setFormError('请至少勾选一份说明文件。'); return }
         if (!saveDir.trim()) { setFormError('请选择成果保存路径。'); return }
         setFormError('')
@@ -780,7 +782,7 @@ window.__ModuleLoader__.load({
         try {
           const body = {
             source: sourceMode === 'file' ? { kind: 'upload', uploadId: upload.id } : { kind: 'url', url: url.trim() },
-            gameTypeId: selectedTypeId, docs: selectedDocs, saveDir: saveDir.trim(),
+            gameTypeIds: selectedTypeIds, docs: selectedDocs, saveDir: saveDir.trim(),
           }
           const result = await apiRequest('/tasks', { method: 'POST', body: JSON.stringify(body) })
           setCurrentTask(result.task)
@@ -903,7 +905,7 @@ window.__ModuleLoader__.load({
                 null,
 
                 h('div', { className: 'gra-field' },
-                  h(FieldHead, { num: '01', title: '游戏包', desc: selectedTypeId ? '上传 APK / IPA，或粘贴下载链接' : '上传 APK / IPA，或粘贴下载链接' }),
+                  h(FieldHead, { num: '01', title: '游戏包', desc: '上传 APK / IPA，或粘贴下载链接' }),
                   h('div', { role: 'tablist', 'aria-label': '游戏包来源', className: 'gra-source-tabs' },
                     h('button', { type: 'button', role: 'tab', tabIndex: sourceMode === 'file' ? 0 : -1, onKeyDown: handleSourceTabKey, 'aria-selected': sourceMode === 'file' ? 'true' : 'false', className: `gra-source-tab${sourceMode === 'file' ? ' is-on' : ''}`, onClick: () => setSourceMode('file'), disabled: upload?.status === 'uploading' }, h(Icon, { name: 'upload', size: 14 }), '上传文件'),
                     h('button', { type: 'button', role: 'tab', tabIndex: sourceMode === 'url' ? 0 : -1, onKeyDown: handleSourceTabKey, 'aria-selected': sourceMode === 'url' ? 'true' : 'false', className: `gra-source-tab${sourceMode === 'url' ? ' is-on' : ''}`, onClick: () => setSourceMode('url'), disabled: upload?.status === 'uploading' }, h(Icon, { name: 'link', size: 14 }), '输入 URL'),
@@ -961,17 +963,16 @@ window.__ModuleLoader__.load({
                 ),
 
                 h('div', { className: 'gra-field' },
-                  h(FieldHead, { num: '02', title: '游戏类型', desc: `单选 · 共 ${data.gameTypes.length} 个通用视角；类型仅是分析基线，不代表本作必然具备其中的机制`, aside: selectedTypeId ? h('span', { className: 'gra-chip' }, data.gameTypes.find(type => type.id === selectedTypeId)?.label || '') : null }),
-                  h('div', { className: 'gra-type-groups', role: 'radiogroup', 'aria-label': '游戏类型' },
+                  h(FieldHead, { num: '02', title: '游戏类型', desc: `可多选 · 共 ${data.gameTypes.length} 个通用视角；首个选中的类型为主基线，其余作为补充；类型不代表本作必然具备其中的机制`, aside: selectedTypeIds.length ? h('span', { className: 'gra-chip' }, `已选 ${selectedTypeIds.length} 个`) : null }),
+                  h('div', { className: 'gra-type-groups', role: 'group', 'aria-label': '游戏类型（可多选）', 'data-type-group': 'true' },
                     groupedTypes.map(({ group, types }) => h('div', { className: 'gra-type-group', key: group },
                       h('div', { className: 'gra-type-group-label' }, group),
                       h('div', { className: 'gra-type-grid' },
                         types.map(type => h('button', {
-                          key: type.id, type: 'button', role: 'radio', 'aria-checked': selectedTypeId === type.id ? 'true' : 'false', 'aria-label': type.label, title: type.tagline,
-                          tabIndex: focusableTypeId === type.id ? 0 : -1,
+                          key: type.id, type: 'button', role: 'checkbox', 'aria-checked': selectedTypeIds.includes(type.id) ? 'true' : 'false', 'aria-label': type.label, title: type.tagline,
                           onKeyDown: handleTypeKeyDown,
-                          className: `gra-type-chip${selectedTypeId === type.id ? ' is-selected' : ''}`,
-                          onClick: () => selectType(type.id),
+                          className: `gra-type-chip${selectedTypeIds.includes(type.id) ? ' is-selected' : ''}`,
+                          onClick: () => toggleType(type.id),
                         },
                           h('span', { className: 'gra-type-glyph', 'aria-hidden': 'true' }, Array.from(type.label)[0] || '·'),
                           h('span', { className: 'gra-type-name' }, type.label),
@@ -979,6 +980,9 @@ window.__ModuleLoader__.load({
                       ),
                     )),
                   ),
+                  h('p', { className: 'gra-hint' }, selectedTypeIds.length
+                    ? `已选：${selectedTypeLabels.join('、')}。首个「${selectedTypeLabels[0]}」作为主类型基线，其余已选类型作为补充。`
+                    : '可多选；首个勾选的类型作为主类型基线，其他已选类型作为补充。'),
                 ),
 
                 h('div', { className: 'gra-field' },
